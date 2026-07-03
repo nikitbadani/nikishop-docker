@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<div class="container mt-5">
+    <h1 class="display-4 text-center">Welcome to Niki's Store!</h1>
+    <p class="lead text-center">Click a button below to get started!</p>
+    
+    <div class="text-center mb-4">
+        <img src="{{ url_for('static', filename='home_page.jpg') }}" style="width: 420px; height: auto;" class="img-fluid rounded" alt="Store Image">
+    </div>
+    
+    <div class="text-center">
+        <a href="{{ url_for('login') }}" class="btn btn-primary">Login</a>
+        <a href="{{ url_for('register') }}" class="btn btn-secondary">Signup</a>
+    </div>
+</div>
+{% endblock %}

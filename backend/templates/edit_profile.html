@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Edit Profile{% endblock %}
+{% block content %}
+<div class="container mt-5">
+    <h1 class="text-center mb-4">Edit Profile</h1>
+
+    <ul class="nav nav-tabs" id="profileTabs" role="tablist">
+        <li class="nav-item">
+            <a class="nav-link active" id="username-tab" data-toggle="tab" href="#username" role="tab" aria-controls="username" aria-selected="true">Change Username</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" id="email-tab" data-toggle="tab" href="#email" role="tab" aria-controls="email" aria-selected="false">Change Email</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" id="password-tab" data-toggle="tab" href="#password" role="tab" aria-controls="password" aria-selected="false">Change Password</a>
+        </li>
+    </ul>
+
+    <div class="tab-content mt-3" id="profileTabsContent">
+        <div class="tab-pane fade show active" id="username" role="tabpanel" aria-labelledby="username-tab">
+            <form action="{{ url_for('edit_profile') }}" method="post">
+                <input type="hidden" name="action" value="update_username">
+                <div class="form-group">
+                    <label for="new_username">New Username</label>
+                    <input type="text" id="new_username" name="new_username" class="form-control" value="{{ user.username }}" required>
+                </div>
+                {% if error_username %}
+                <div class="alert alert-danger">{{ error_username }}</div>
+                {% endif %}
+                <div class="text-center mt-4">
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="tab-pane fade" id="email" role="tabpanel" aria-labelledby="email-tab">
+            <form action="{{ url_for('edit_profile') }}" method="post">
+                <input type="hidden" name="action" value="update_email">
+                <div class="form-group">
+                    <label for="new_email">New Email</label>
+                    <input type="email" id="new_email" name="new_email" class="form-control" value="{{ user.email }}" required>
+                </div>
+                {% if error_email %}
+                <div class="alert alert-danger">{{ error_email }}</div>
+                {% endif %}
+                <div class="text-center mt-4">
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="tab-pane fade" id="password" role="tabpanel" aria-labelledby="password-tab">
+            <form action="{{ url_for('edit_profile') }}" method="post">
+                <input type="hidden" name="action" value="update_password">
+                <div class="form-group">
+                    <label for="current_password">Current Password</label>
+                    <input type="password" id="current_password" name="current_password" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="new_password">New Password</label>
+                    <input type="password" id="new_password" name="new_password" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="confirm_password">Confirm New Password</label>
+                    <input type="password" id="confirm_password" name="confirm_password" class="form-control">
+                </div>
+                {% if error_password %}
+                <div class="alert alert-danger">{{ error_password }}</div>
+                {% endif %}
+                <div class="text-center mt-4">
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

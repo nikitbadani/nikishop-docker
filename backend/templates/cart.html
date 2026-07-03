@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Your Cart{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h1 class="text-center mb-4">Your Cart</h1>
+    
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped text-center">
+            <thead class="thead-dark">
+                <tr>
+                    <th>Item Name</th>
+                    <th>Quantity</th>
+                    <th>Price per Item</th>
+                    <th>Total Price</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if cart %}
+                    {% for item, details in cart.items() %}
+                    <tr>
+                        <td>{{ item }}</td>
+                        <td>{{ details.quantity }}</td>
+                        <td>${{ "%.2f"|format(details.price) }}</td>
+                        <td>${{ "%.2f"|format(details.quantity * details.price) }}</td>
+                        <td>
+                            <form action="{{ url_for('update_cart', item=item) }}" method="post" class="d-inline">
+                                <input type="hidden" name="action" value="increase">
+                                <input type="hidden" name="quantity" value="1">
+                                <button type="submit" class="btn btn-success">+</button>
+                            </form>
+                            <form action="{{ url_for('update_cart', item=item) }}" method="post" class="d-inline">
+                                <input type="hidden" name="action" value="decrease">
+                                <input type="hidden" name="quantity" value="1">
+                                <button type="submit" class="btn btn-danger">-</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    
+                    <tr>
+                        <td colspan="3" class="text-right"><strong>Total:</strong></td>
+                        <td>${{ "%.2f"|format(total_price) }}</td>
+                        <td></td>
+                    </tr>
+                    
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center">Your cart is empty.</td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="text-center mt-4">
+        <a href="{{ url_for('store') }}" class="btn btn-primary">Continue Shopping</a>
+        {% if cart %}
+            <a href="{{ url_for('checkout') }}" class="btn btn-success">Proceed to Checkout</a>
+        {% endif %}
+    </div>
+    
+</div>
+{% endblock %}

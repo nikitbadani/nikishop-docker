@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Store Page{% endblock %}
+{% block content %}
+<div class="container mt-5">
+    <h1 class="text-center mb-4">Hello {{ user_name }}!</h1>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped text-center">
+            <thead class="thead-dark">
+                <tr>
+                    <th>Item Picture</th>
+                    <th>Item Name</th>
+                    <th>Quantity in Stock</th>
+                    <th>Price</th>
+                    <th>Purchase</th> 
+                </tr>
+            </thead>
+            <tbody>
+                {% for item, details in inventory.items() %}
+                <tr>
+                    <td><img src="{{ url_for('static', filename=item|lower ~ '.jpg') }}" class="img-fluid rounded" alt="{{ item }}" style="max-width: 100px;"></td>
+                    <td>{{ item }}</td>
+                    <td>{{ details['quantity'] }}</td>
+                    <td>${{ details['price'] }}</td>
+                    <td>
+                        <a href="{{ url_for('item_detail', item=item) }}" class="btn btn-primary">Purchase</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

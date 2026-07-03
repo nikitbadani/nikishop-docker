@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Item Details{% endblock %}
+{% block content %}
+<div class="container mt-5">
+    <h1 class="text-center mb-4">{{ item }}</h1>
+    
+    <div class="row">
+        <div class="col-md-6">
+            <img src="{{ url_for('static', filename=item|lower ~ '.jpg') }}" class="img-fluid rounded" alt="{{ item }}" style="max-width: 300px;">
+        </div>
+        <div class="col-md-6">
+            <p><strong>Quantity Available:</strong> {{ quantity }}</p>
+            <p><strong>Price per Item:</strong> ${{ price }}</p>
+            
+            {% if quantity > 0 %}
+                <form action="{{ url_for('item_detail', item=item) }}" method="post">
+                    <div class="input-group mb-3">
+                        <input type="number" class="form-control" name="quantity" value="1" min="1" max="{{ quantity }}" required>
+                        <div class="input-group-append">
+                            <button class="btn btn-primary" type="submit" name="action" value="add">Add to Cart</button>
+                        </div>
+                    </div>
+                </form>
+            {% else %}
+                <p class="alert alert-danger">Item out of stock</p>
+            {% endif %}
+
+            {% if error %}
+                <div class="alert alert-danger" role="alert">
+                    {{ error }}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

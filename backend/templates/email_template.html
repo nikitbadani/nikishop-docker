@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; }
+        .container { width: 80%; margin: 0 auto; padding: 20px; }
+        h1 { color: #333; }
+        .order-details { border-collapse: collapse; width: 100%; }
+        .order-details th, .order-details td { border: 1px solid #ddd; padding: 8px; }
+        .order-details th { background-color: #f4f4f4; }
+        .total { font-weight: bold; }
+        .footer { margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Thank You for Your Purchase, {{ user_id }}!</h1>
+        <p>Here are your order details:</p>
+        <table class="order-details">
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Quantity</th>
+                    <th>Price per Unit</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item, details in cart.items() %}
+                <tr>
+                    <td>{{ item }}</td>
+                    <td>{{ details.quantity }}</td>
+                    <td>${{ details.price }}</td>
+                    <td>${{ details.quantity * details.price }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <p class="total">Subtotal: ${{ grand_total - shipping_cost - tax }}</p>
+        <p class="total">Shipping Cost: ${{ shipping_cost }}</p>
+        <p class="total">Tax: ${{ tax }}</p>
+        <p class="total">Grand Total: ${{ grand_total }}</p>
+        <p>Confirmation Number: {{ confirmation_number }}</p>
+        <p>The last four digits of the card used: {{ last_four_digits }}</p>
+        <div class="footer">
+            <p>Thank you for your purchase!</p>
+            <p>LETS GOOOOOO!!!</p>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Order History{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h1 class="text-center mb-4">Your Order History</h1>
+
+    {% if purchases %}
+        <table class="table table-striped table-bordered">
+            <thead>
+                <tr>
+                    <th>Transaction ID</th>
+                    <th>Transaction Date</th>
+                    <th>Item Name</th>
+                    <th>Quantity</th>
+                    <th>Item Price ($)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for purchase in purchases %}
+                    <tr>
+                        <td>{{ purchase.transaction_id }}</td>
+                        <td>{{ purchase.transaction_date.strftime('%Y-%m-%d %H:%M:%S') if purchase.transaction_date else 'No date available' }}</td>
+                        <td>{{ purchase.item_name }}</td>
+                        <td>{{ purchase.quantity }}</td>
+                        <td>{{ purchase.item_price }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div class="alert alert-warning" role="alert">
+            You have no past purchases.
+        </div>
+    {% endif %}
+    
+    <div class="text-center mt-4">
+        <a href="{{ url_for('home') }}" class="btn btn-primary">Back to Home</a>
+    </div>
+</div>
+{% endblock %}
