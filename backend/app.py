@@ -6,15 +6,17 @@ import random
 from flask_mail import Mail, Message
 from decimal import Decimal
 from MySQLdb.cursors import DictCursor
+import os
 
 
 app = Flask(__name__)
 app.secret_key = "hello"
 
-app.config['MYSQL_HOST'] = "localhost"
-app.config['MYSQL_USER'] = "flaskuser"   
-app.config['MYSQL_PASSWORD'] = "Pigs1324#"
-app.config['MYSQL_DB'] = "mystoredb"
+
+app.config['MYSQL_HOST'] = os.environ.get('DB_HOST', 'localhost')
+app.config['MYSQL_USER'] = os.environ.get('DB_USER', 'root')
+app.config['MYSQL_PASSWORD'] = os.environ.get('DB_PASSWORD', '')
+app.config['MYSQL_DB'] = os.environ.get('DB_NAME', 'mystoredb')
 
 
 mysql = MySQL(app)
@@ -493,4 +495,4 @@ def success():
 
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(host='0.0.0.0', port=5000, debug=True)
