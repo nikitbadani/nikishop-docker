@@ -1,0 +1,37 @@
+.profile-page h1 { margin-bottom: 1.25rem; }
+.profile-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1rem;
+}
+.profile-card h2 { font-size: 1rem; margin-bottom: 0.75rem; }
+.order-row { display: flex; justify-content: space-between; font-weight: 600; }
+.order-date { color: var(--text-muted); font-size: 0.8rem; margin: 0.35rem 0 0; }
+
+.order-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1rem;
+}
+.order-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding-bottom: 0.85rem;
+  margin-bottom: 0.85rem;
+  border-bottom: 1px solid var(--border);
+}
+.order-card__number { display: block; font-weight: 700; }
+.order-card__date { display: block; color: var(--text-muted); font-size: 0.8rem; margin-top: 0.15rem; }
+.order-card__grand-total { font-weight: 700; font-size: 1.05rem; }
+
+.order-card__items { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 0.85rem; }
+.order-card__item { display: flex; justify-content: space-between; font-size: 0.9rem; color: var(--text-muted); }
+
+.order-card__summary { border-top: 1px solid var(--border); padding-top: 0.75rem; display: flex; flex-direction: column; gap: 0.3rem; }
+.order-card__summary-row { display: flex; justify-content: space-between; font-size: 0.875rem; color: var(--text-muted); }
+.order-card__summary-row--total { color: var(--text); font-weight: 700; font-size: 0.95rem; border-top: 1px solid var(--border); margin-top: 0.35rem; padding-top: 0.5rem; }

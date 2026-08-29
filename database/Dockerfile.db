@@ -1,19 +1,19 @@
-FROM mariadb:latest
+FROM mysql:8.0
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    procps \
+RUN microdnf update -y && microdnf install -y \
+    procps-ng \
     sed \
     gawk \
     grep \
     nano \
     less \
     curl \
-    iputils-ping \
-    dnsutils \
-    iproute2 \
+    iputils \
+    bind-utils \
+    iproute \
     net-tools \
-    netcat-openbsd \
+    nc \
     tcpdump \
     traceroute \
     strace \
-    && rm -rf /var/lib/apt/lists/*
+    && microdnf clean all

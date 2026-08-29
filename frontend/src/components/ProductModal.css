@@ -1,0 +1,45 @@
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 20, 27, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 50;
+  animation: overlay-in 0.15s ease;
+}
+.modal {
+  background: var(--surface);
+  border-radius: var(--radius);
+  max-width: 380px;
+  width: 100%;
+  position: relative;
+  border: 1px solid var(--border);
+  animation: modal-in 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+}
+@keyframes overlay-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes modal-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.modal__close {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  background: none;
+  border: none;
+  font-size: 1.3rem;
+  cursor: pointer;
+  color: var(--text-muted);
+  line-height: 1;
+}
+.modal__media {
+  border-bottom: 1px solid var(--border);
+  border-radius: var(--radius) var(--radius) 0 0;
+  overflow: hidden;
+}
+.modal__body { padding: 1.25rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.modal__unit { color: var(--text-muted); font-size: 0.8rem; font-family: var(--font-body); }
+.modal__stock { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 0.5rem; }
+.modal__action { margin-top: 0.25rem; }

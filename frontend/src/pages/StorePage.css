@@ -1,0 +1,19 @@
+.store-hero {
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius);
+  padding: 2.5rem 2rem;
+  margin-bottom: 2rem;
+  text-align: center;
+}
+.store-hero h1 { font-size: 1.6rem; max-width: 32rem; margin: 0 auto 0.6rem; }
+.store-hero p { color: var(--text-muted); margin-bottom: 1.25rem; }
+.store-hero__actions { display: flex; gap: 0.75rem; justify-content: center; }
+
+.store-page__header { margin-bottom: 1.5rem; }
+.store-page__subtitle { color: var(--text-muted); margin-top: 0.35rem; font-size: 0.9rem; }
+.store-page__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.5rem;
+}
