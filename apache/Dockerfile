@@ -35,7 +35,7 @@ RUN apt-get update && apt-get install -y apache2 \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy site configuration and enable Apache modules
-COPY ./mystoredb.conf /etc/apache2/sites-available/mystoredb.conf
+COPY ./apache/mystoredb.conf /etc/apache2/sites-available/mystoredb.conf
 RUN a2enmod proxy proxy_http rewrite && \
     a2dissite 000-default.conf && \
     a2ensite mystoredb.conf

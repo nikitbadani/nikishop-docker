@@ -1,4 +1,4 @@
-const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+const BASE_URL = import.meta.env.VITE_API_URL || '';
 
 async function request(path, options = {}) {
   const res = await fetch(`${BASE_URL}${path}`, {
@@ -24,6 +24,16 @@ async function request(path, options = {}) {
     error.data = data;
     throw error;
   }
+
+  if (data === null) {
+    const error = new Error(
+      `Expected a JSON response from ${path} but got something else (status ${res.status}). ` +
+      `This usually means the request didn't actually reach the backend - check your API URL / reverse proxy config.`
+    );
+    error.status = res.status;
+    throw error;
+  }
+
 
   return data;
 }
