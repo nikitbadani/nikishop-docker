@@ -139,4 +139,4 @@ jobs:
             --resource-group ${{ env.RESOURCE_GROUP }} \
             --name ${{ env.CLUSTER_NAME }} \
             --command "kubectl apply -f deployment.yaml" \
-            --file deployment.yaml
+            --file .
