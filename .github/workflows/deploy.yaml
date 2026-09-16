@@ -1,0 +1,142 @@
+name: Build and Deploy Nikishop
+
+on:
+  push:
+    branches: [main]
+
+env:
+  ACR_NAME: nikishopregistry
+  RESOURCE_GROUP: nikishop-rg
+  CLUSTER_NAME: nikishop-aks
+
+jobs:
+  # ============================================================
+  # JOB 1: figure out which parts of the repo actually changed
+  # ============================================================
+  detect-changes:
+    runs-on: ubuntu-latest
+    # "outputs" makes this job's results readable by other jobs later -
+    # without this, whatever this job figures out would be thrown away
+    # the moment it finishes.
+    outputs:
+      backend: ${{ steps.filter.outputs.backend }}
+      frontend: ${{ steps.filter.outputs.frontend }}
+      database: ${{ steps.filter.outputs.database }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # dorny/paths-filter is a community action (not built into GitHub)
+      # that compares this push against the previous commit and reports,
+      # per folder, whether anything inside it changed.
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            backend:
+              - 'backend/**'
+            frontend:
+              - 'apache/**'
+              - 'frontend/**'
+            database:
+              - 'database/**'
+
+  # ============================================================
+  # JOB 2, 3, 4: build + push each image, but ONLY if it changed
+  # ============================================================
+  build-backend:
+    needs: detect-changes
+    # "needs" makes this job wait for detect-changes to finish first,
+    # since it depends on that job's outputs to decide whether to run.
+    if: needs.detect-changes.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+      - run: az acr login --name ${{ env.ACR_NAME }}
+      - run: |
+          docker build -t ${{ env.ACR_NAME }}.azurecr.io/backend:${{ github.sha }} ./backend
+          docker push ${{ env.ACR_NAME }}.azurecr.io/backend:${{ github.sha }}
+
+  build-frontend:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+      - run: az acr login --name ${{ env.ACR_NAME }}
+      - run: |
+          docker build -f ./apache/Dockerfile -t ${{ env.ACR_NAME }}.azurecr.io/frontend:${{ github.sha }} .
+          docker push ${{ env.ACR_NAME }}.azurecr.io/frontend:${{ github.sha }}
+
+  build-database:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.database == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+      - run: az acr login --name ${{ env.ACR_NAME }}
+      - run: |
+          docker build -f ./database/Dockerfile.db -t ${{ env.ACR_NAME }}.azurecr.io/db:${{ github.sha }} ./database
+          docker push ${{ env.ACR_NAME }}.azurecr.io/db:${{ github.sha }}
+
+  # ============================================================
+  # JOB 5: apply to AKS - runs after the build jobs, whether they
+  # actually ran or were skipped (skipped still counts as "ok to
+  # proceed" - only an actual FAILURE blocks this job by default)
+  # ============================================================
+  deploy:
+    needs: [detect-changes, build-backend, build-frontend, build-database]
+    # "always()" overrides the normal rule that a skipped dependency would
+    # block this job. Without it, if e.g. build-frontend was skipped
+    # (nothing changed there), this job would never run at all - which is
+    # wrong, since backend/database might still need deploying.
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      # Only rewrite the image tag for whichever image actually got
+      # rebuilt this run. If backend didn't change, this leaves whatever
+      # tag was already in deployment.yaml from the last real deploy.
+      - name: Update changed image tags
+        run: |
+          if [ "${{ needs.detect-changes.outputs.backend }}" == "true" ]; then
+            sed -i "s|${{ env.ACR_NAME }}.azurecr.io/backend:.*|${{ env.ACR_NAME }}.azurecr.io/backend:${{ github.sha }}|" deployment.yaml
+          fi
+          if [ "${{ needs.detect-changes.outputs.frontend }}" == "true" ]; then
+            sed -i "s|${{ env.ACR_NAME }}.azurecr.io/frontend:.*|${{ env.ACR_NAME }}.azurecr.io/frontend:${{ github.sha }}|" deployment.yaml
+          fi
+          if [ "${{ needs.detect-changes.outputs.database }}" == "true" ]; then
+            sed -i "s|${{ env.ACR_NAME }}.azurecr.io/db:.*|${{ env.ACR_NAME }}.azurecr.io/db:${{ github.sha }}|" deployment.yaml
+          fi
+
+      # This is the step that keeps secrets OUT of the committed file.
+      # deployment.yaml in the repo only ever contains placeholder tokens
+      # like __DB_PASSWORD__ - real values get swapped in here, in a copy
+      # that only exists for the few seconds this job runs, then vanishes
+      # along with the temporary runner machine itself.
+      - name: Inject real secrets
+        run: |
+          sed -i "s|__DB_PASSWORD__|${{ secrets.DB_PASSWORD }}|g" deployment.yaml
+          sed -i "s|__SECRET_KEY__|${{ secrets.APP_SECRET_KEY }}|g" deployment.yaml
+          sed -i "s|__MAIL_PASSWORD__|${{ secrets.MAIL_PASSWORD }}|g" deployment.yaml
+          sed -i "s|__RECAPTCHA_SECRET_KEY__|${{ secrets.RECAPTCHA_SECRET_KEY }}|g" deployment.yaml
+
+      - name: Apply to AKS
+        run: |
+          az aks command invoke \
+            --resource-group ${{ env.RESOURCE_GROUP }} \
+            --name ${{ env.CLUSTER_NAME }} \
+            --command "kubectl apply -f deployment.yaml" \
+            --file deployment.yaml
