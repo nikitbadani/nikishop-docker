@@ -1,53 +1,321 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <style>
-        body { font-family: Arial, sans-serif; line-height: 1.6; }
-        .container { width: 80%; margin: 0 auto; padding: 20px; }
-        h1 { color: #333; }
-        .order-details { border-collapse: collapse; width: 100%; }
-        .order-details th, .order-details td { border: 1px solid #ddd; padding: 8px; }
-        .order-details th { background-color: #f4f4f4; }
-        .total { font-weight: bold; }
-        .footer { margin-top: 20px; }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <h1>Thank You for Your Purchase, {{ user_id }}!</h1>
-        <p>Here are your order details:</p>
-        <table class="order-details">
-            <thead>
-                <tr>
-                    <th>Item</th>
-                    <th>Quantity</th>
-                    <th>Price per Unit</th>
-                    <th>Total</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for item, details in cart.items() %}
-                <tr>
-                    <td>{{ item }}</td>
-                    <td>{{ details.quantity }}</td>
-                    <td>${{ details.price }}</td>
-                    <td>${{ details.quantity * details.price }}</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-        <p class="total">Subtotal: ${{ grand_total - shipping_cost - tax }}</p>
-        <p class="total">Shipping Cost: ${{ shipping_cost }}</p>
-        <p class="total">Tax: ${{ tax }}</p>
-        <p class="total">Grand Total: ${{ grand_total }}</p>
-        <p>Confirmation Number: {{ confirmation_number }}</p>
-        <p>The last four digits of the card used: {{ last_four_digits }}</p>
-        <div class="footer">
-            <p>Thank you for your purchase!</p>
-            <p>LETS GOOOOOO!!!</p>
-        </div>
-    </div>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Order Confirmation</title>
+  </head>
+  <body
+    style="
+      margin: 0;
+      padding: 0;
+      background-color: #fafafa;
+      font-family: Arial, Helvetica, sans-serif;
+    "
+  >
+    <table
+      role="presentation"
+      width="100%"
+      cellpadding="0"
+      cellspacing="0"
+      style="background-color: #fafafa; padding: 32px 16px"
+    >
+      <tr>
+        <td align="center">
+          <table
+            role="presentation"
+            width="600"
+            cellpadding="0"
+            cellspacing="0"
+            style="
+              max-width: 600px;
+              width: 100%;
+              background-color: #ffffff;
+              border: 1px solid #e5e6e9;
+              border-radius: 6px;
+              overflow: hidden;
+            "
+          >
+            <!-- Header -->
+            <tr>
+              <td style="background-color: #2455a6; padding: 28px 32px">
+                <table
+                  role="presentation"
+                  width="100%"
+                  cellpadding="0"
+                  cellspacing="0"
+                >
+                  <tr>
+                    <td
+                      style="font-size: 20px; font-weight: bold; color: #ffffff"
+                    >
+                      Niki&rsquo;s Shop
+                    </td>
+                    <td align="right" style="font-size: 13px; color: #d7e3f5">
+                      Order Confirmation
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <!-- Greeting -->
+            <tr>
+              <td style="padding: 32px 32px 8px">
+                <p
+                  style="
+                    margin: 0 0 4px;
+                    font-size: 20px;
+                    font-weight: bold;
+                    color: #191a1f;
+                  "
+                >
+                  Thanks for your order, {{ user_id }}!
+                </p>
+                <p style="margin: 0; font-size: 14px; color: #6b6d76">
+                  We're getting it ready. Here's your receipt.
+                </p>
+              </td>
+            </tr>
+
+            <!-- Confirmation / card summary strip -->
+            <tr>
+              <td style="padding: 20px 32px 8px">
+                <table
+                  role="presentation"
+                  width="100%"
+                  cellpadding="0"
+                  cellspacing="0"
+                  style="background-color: #eaf1fb; border-radius: 4px"
+                >
+                  <tr>
+                    <td
+                      style="
+                        padding: 14px 18px;
+                        font-size: 13px;
+                        color: #2455a6;
+                      "
+                    >
+                      <strong>Confirmation #{{ confirmation_number }}</strong
+                      ><br />
+                      Card ending in {{ last_four_digits }}
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <!-- Items table -->
+            <tr>
+              <td style="padding: 20px 32px 0">
+                <table
+                  role="presentation"
+                  width="100%"
+                  cellpadding="0"
+                  cellspacing="0"
+                  style="border-collapse: collapse"
+                >
+                  <tr>
+                    <td
+                      style="
+                        padding: 8px 0;
+                        border-bottom: 2px solid #e5e6e9;
+                        font-size: 12px;
+                        text-transform: uppercase;
+                        letter-spacing: 0.03em;
+                        color: #6b6d76;
+                      "
+                    >
+                      Item
+                    </td>
+                    <td
+                      style="
+                        padding: 8px 0;
+                        border-bottom: 2px solid #e5e6e9;
+                        font-size: 12px;
+                        text-transform: uppercase;
+                        letter-spacing: 0.03em;
+                        color: #6b6d76;
+                      "
+                      align="center"
+                    >
+                      Qty
+                    </td>
+                    <td
+                      style="
+                        padding: 8px 0;
+                        border-bottom: 2px solid #e5e6e9;
+                        font-size: 12px;
+                        text-transform: uppercase;
+                        letter-spacing: 0.03em;
+                        color: #6b6d76;
+                      "
+                      align="right"
+                    >
+                      Price
+                    </td>
+                    <td
+                      style="
+                        padding: 8px 0;
+                        border-bottom: 2px solid #e5e6e9;
+                        font-size: 12px;
+                        text-transform: uppercase;
+                        letter-spacing: 0.03em;
+                        color: #6b6d76;
+                      "
+                      align="right"
+                    >
+                      Total
+                    </td>
+                  </tr>
+                  {% for item in cart %}
+                  <tr>
+                    <td
+                      style="
+                        padding: 10px 0;
+                        border-bottom: 1px solid #f1f2f4;
+                        font-size: 14px;
+                        color: #191a1f;
+                      "
+                    >
+                      {{ item.name }}
+                    </td>
+                    <td
+                      style="
+                        padding: 10px 0;
+                        border-bottom: 1px solid #f1f2f4;
+                        font-size: 14px;
+                        color: #6b6d76;
+                      "
+                      align="center"
+                    >
+                      {{ item.quantity }}
+                    </td>
+                    <td
+                      style="
+                        padding: 10px 0;
+                        border-bottom: 1px solid #f1f2f4;
+                        font-size: 14px;
+                        color: #6b6d76;
+                      "
+                      align="right"
+                    >
+                      ${{ "%.2f"|format(item.price) }}
+                    </td>
+                    <td
+                      style="
+                        padding: 10px 0;
+                        border-bottom: 1px solid #f1f2f4;
+                        font-size: 14px;
+                        color: #191a1f;
+                        font-weight: bold;
+                      "
+                      align="right"
+                    >
+                      ${{ "%.2f"|format(item.subtotal) }}
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </table>
+              </td>
+            </tr>
+
+            <!-- Totals -->
+            <tr>
+              <td style="padding: 16px 32px 0">
+                <table
+                  role="presentation"
+                  width="100%"
+                  cellpadding="0"
+                  cellspacing="0"
+                >
+                  <tr>
+                    <td style="padding: 4px 0; font-size: 14px; color: #6b6d76">
+                      Subtotal
+                    </td>
+                    <td
+                      style="padding: 4px 0; font-size: 14px; color: #191a1f"
+                      align="right"
+                    >
+                      ${{ "%.2f"|format(grand_total - shipping_cost - tax) }}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 4px 0; font-size: 14px; color: #6b6d76">
+                      Shipping
+                    </td>
+                    <td
+                      style="padding: 4px 0; font-size: 14px; color: #191a1f"
+                      align="right"
+                    >
+                      ${{ "%.2f"|format(shipping_cost) }}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td
+                      style="
+                        padding: 4px 0 12px;
+                        font-size: 14px;
+                        color: #6b6d76;
+                        border-bottom: 2px solid #e5e6e9;
+                      "
+                    >
+                      Tax
+                    </td>
+                    <td
+                      style="
+                        padding: 4px 0 12px;
+                        font-size: 14px;
+                        color: #191a1f;
+                        border-bottom: 2px solid #e5e6e9;
+                      "
+                      align="right"
+                    >
+                      ${{ "%.2f"|format(tax) }}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td
+                      style="
+                        padding: 12px 0 0;
+                        font-size: 16px;
+                        font-weight: bold;
+                        color: #191a1f;
+                      "
+                    >
+                      Total charged
+                    </td>
+                    <td
+                      style="
+                        padding: 12px 0 0;
+                        font-size: 16px;
+                        font-weight: bold;
+                        color: #2455a6;
+                      "
+                      align="right"
+                    >
+                      ${{ "%.2f"|format(grand_total) }}
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <!-- Footer -->
+            <tr>
+              <td style="padding: 32px">
+                <p style="margin: 0 0 4px; font-size: 13px; color: #6b6d76">
+                  Thanks for shopping with us.
+                </p>
+                <p style="margin: 0; font-size: 13px; color: #b7b9c0">
+                  Niki&rsquo;s Shop &middot; This is an automated confirmation,
+                  no reply needed.
+                </p>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
 </html>

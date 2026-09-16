@@ -6,6 +6,7 @@ services:
       context: .
       dockerfile: ./database/Dockerfile.db
     container_name: store_db
+    restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
       MYSQL_DATABASE: ${DB_NAME}
@@ -16,6 +17,7 @@ services:
   backend:
     build: ./backend
     container_name: store_backend
+    restart: unless-stopped
     environment:
       - DB_HOST=database
       - DB_USER=root
@@ -25,8 +27,11 @@ services:
       - database
 
   webserver:
-    build: ./apache
+    build:
+      context: .
+      dockerfile: ./apache/Dockerfile
     container_name: store_webserver
+    restart: unless-stopped
     ports:
       - "80:80"
     depends_on:
