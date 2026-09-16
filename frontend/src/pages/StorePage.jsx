@@ -43,7 +43,7 @@ export default function StorePage() {
       {!isAuthenticated && (
         <div className="store-hero">
           <h1>Fresh groceries from Niki&apos;s Shop.</h1>
-          <p>Create a free account to add items to your cart and check out.</p>
+          <p>Create a free account to add items to your cart and check out. Github Actions Test</p>
           <div className="store-hero__actions">
             <Link to="/register" className="btn btn--primary">Sign up</Link>
             <Link to="/login" className="btn btn--ghost">Log in</Link>
